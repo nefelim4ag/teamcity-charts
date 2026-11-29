@@ -2,5 +2,6 @@ apiVersion: v2
 name: teamcity-server
 description: A Helm chart for deploy HA teamcity server
 type: application
-version: 3.3.5
-appVersion: "2025.11.3"
+icon: https://resources.jetbrains.com/storage/products/company/brand/logos/TeamCity_icon.svg
+version: 3.4.0
+appVersion: "2026.1.6"

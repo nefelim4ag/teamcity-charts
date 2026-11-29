@@ -1,3 +1,4 @@
+{{- if not $.Values.httpProxy.enabled }}
 ---
 kind: ConfigMap
 apiVersion: v1
@@ -30,7 +31,7 @@ data:
         capture request header user-agent len 150
         capture request header Host len 15
 
-        capture cookie X-TeamCity-Node-Id-Cookie= len 100
+        capture cookie X-TeamCity-Node-Id-Cookie= len 63
 
         http-request add-header X-TeamCity-Proxy "type=haproxy; version={{ $.Chart.AppVersion }}"
         http-request set-header X-Forwarded-Host %[req.hdr(Host)]
@@ -103,3 +104,4 @@ data:
         {{- range $index, $value := $.Values.teamcity.nodes }}
         server {{ $.Release.Name }}-{{ $index }} {{ $.Release.Name }}-direct-{{ $index }}:8111
         {{- end }}
+{{- end }}

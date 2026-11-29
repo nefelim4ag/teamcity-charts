@@ -1,4 +1,4 @@
-{{- if gt (int .Values.proxy.replicas) 1 }}
+{{- if and (not .Values.httpProxy.enabled) (gt (int .Values.proxy.replicas) 1) }}
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

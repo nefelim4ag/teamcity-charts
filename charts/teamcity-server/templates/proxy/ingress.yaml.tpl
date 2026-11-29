@@ -1,14 +1,17 @@
+{{- if $.Values.proxy.ingress.enabled }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ $.Release.Name }}-proxy
+  {{- with $.Values.proxy.ingress.annotations }}
   annotations:
-{{ $.Values.proxy.ingress.annotations | toYaml | indent 4 }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   ingressClassName: {{ $.Values.proxy.ingress.ingressClassName }}
   tls:
-  - secretName: "{{ $.Release.Name}}-proxy-tls"
+  - secretName: {{ tpl $.Values.tls.secretName $ | quote }}
     hosts:
     {{- range $key := $.Values.proxy.ingress.hosts }}
     - {{ tpl $key $ }}
@@ -25,28 +28,8 @@ spec:
   - host: {{ tpl $key $ }}
     http:
       paths:
-        - path: /img
-          pathType: ImplementationSpecific
-          backend:
-            service:
-              name: {{ $.Release.Name }}
-              port:
-                name: http
-        - path: /js
-          pathType: ImplementationSpecific
-          backend:
-            service:
-              name: {{ $.Release.Name }}
-              port:
-                name: http
-        - path: /presignedTokenAuth
-          pathType: ImplementationSpecific
-          backend:
-            service:
-              name: {{ $.Release.Name }}
-              port:
-                name: http
-        - pathType: ImplementationSpecific
+        - path: /
+          pathType: Prefix
           backend:
             service:
               name: {{ $.Release.Name }}-proxy
@@ -59,7 +42,8 @@ spec:
   - host: {{ tpl .host $ }}
     http:
       paths:
-        - pathType: ImplementationSpecific
+        - path: /
+          pathType: Prefix
           backend:
             service:
               name: {{ $.Release.Name }}-direct-h{{ $index }}
@@ -68,3 +52,4 @@ spec:
   {{- end }}
   {{- end }}
   {{- end }}
+{{- end }}

@@ -63,7 +63,8 @@ data:
       export {{ $e }}="{{ tpl ($value) $ }}"
       {{- end }}
       {{- end }}
-      export TEAMCITY_SERVER_OPTS="-Dteamcity.server.nodeId=${NODE_ID} -Dteamcity.server.rootURL=${ROOT_URL} $TEAMCITY_SERVER_OPTS"
+      export NODE_DATA_PATH="${NODE_DATA_PATH:-${TEAMCITY_DATA_PATH}/nodes/${NODE_ID}}"
+      export TEAMCITY_SERVER_OPTS="-Dteamcity.server.nodeId=${NODE_ID} -Dteamcity.server.rootURL=${ROOT_URL} -Dteamcity.node.data.path=${NODE_DATA_PATH} $TEAMCITY_SERVER_OPTS"
       {{- if $value.responsibilities }}
       echo Override server responsibilities
       export TEAMCITY_SERVER_OPTS="-Dteamcity.server.responsibilities={{ join "," $value.responsibilities }} $TEAMCITY_SERVER_OPTS"

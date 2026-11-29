@@ -1,14 +1,17 @@
 image:
   repository: jetbrains/teamcity-server
-  tag: 2025.11.3
+  tag: 2026.1.6
   pullPolicy: IfNotPresent
   imagePullSecrets: []
 
+## HAProxy implements the official TeamCity multinode routing:
+## https://www.jetbrains.com/help/teamcity/multinode-setup.html#Proxy+Configuration
+## Exposed by Ingress and/or HTTPRoute. Not deployed when httpProxy.enabled=true
 proxy:
   replicas: 2
   image:
     repository: haproxy
-    tag: "3.2"
+    tag: "3.4"
     pullPolicy: IfNotPresent
     imagePullSecrets: []
   resources:
@@ -24,6 +27,7 @@ proxy:
     periodSeconds: 5
   livenessProbe: ~
   ingress:
+    enabled: true
     hosts:
       - teamcity.example.com
       - teamcity.isolated.example.com
@@ -36,6 +40,19 @@ proxy:
       # nginx.ingress.kubernetes.io/proxy-connect-timeout: "1800"
       # nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
       # nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+
+  ## Gateway API, routes to HAProxy. TLS is terminated on the Gateway listener
+  httpRoute:
+    enabled: false
+    annotations: {}
+    parentRefs: []
+      # - name: my-gateway
+      #   namespace: gateway-namespace
+      #   sectionName: https
+    hostnames: []
+      # - teamcity.example.com
+    timeouts:
+      request: 1800s
 
   affinity: {}
   tolerations:
@@ -54,6 +71,35 @@ proxy:
       labelSelector:
         matchLabels:
           app: "{{ $.Release.Name }}-proxy"
+
+## EXPERIMENTAL
+## Contour HTTPProxy replaces HAProxy.
+httpProxy:
+  enabled: false
+  ingressClassName: ""
+  annotations: {}
+  hosts: []
+    # - teamcity.example.com
+  timeoutPolicy:
+    response: infinity
+    idle: 1200s
+  ## Active Envoy health checks, mirrors HAProxy "fall 6 inter 10000"
+  healthCheck:
+    intervalSeconds: 10
+    timeoutSeconds: 5
+    unhealthyThresholdCount: 6
+    healthyThresholdCount: 2
+
+## TLS secret used by Ingress and HTTPProxy
+tls:
+  secretName: "{{ $.Release.Name }}-proxy-tls"
+  ## Create cert-manager Certificate for all hosts.
+  certificate:
+    enabled: false
+    issuerRef:
+      group: cert-manager.io
+      kind: ClusterIssuer
+      name: ""
 
 ## Teamcity deployed by StateFulSet
 ## @param teamcity.resources default value for all nodes in sts
@@ -111,10 +157,11 @@ teamcity:
   ## @param teamcity.nodes[<index>].ingress.host passed to ingress/tls if not empty
   - ingress:
       host: teamcity-main.example.com
-    ## @param temacity.nodes[<index>].env used to override env per node
+    ## @param teamcity.nodes[<index>].env used to override env per node
     # env:
     #   ROOT_URL: "http://{{ $.Release.Name }}-{{ $index }}.{{ $.Release.Name }}-headless.{{ $.Release.Namespace}}:8111"
     #   NODE_ID: "{{ $.Release.Name }}-{{ $index }}"
+    #   NODE_DATA_PATH: "/data/teamcity_server/datadir/nodes/{{ $.Release.Name }}-{{ $index }}"
     responsibilities:
     - MAIN_NODE
     - CAN_PROCESS_BUILD_TRIGGERS

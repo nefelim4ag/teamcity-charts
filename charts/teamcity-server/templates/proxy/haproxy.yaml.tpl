@@ -1,3 +1,4 @@
+{{- if not $.Values.httpProxy.enabled }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -62,3 +63,4 @@ spec:
       tolerations:
         {{- tpl (toYaml .) $ | nindent 8 }}
       {{- end }}
+{{- end }}

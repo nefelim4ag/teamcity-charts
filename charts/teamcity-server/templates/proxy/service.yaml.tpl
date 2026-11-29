@@ -1,3 +1,4 @@
+{{- if not $.Values.httpProxy.enabled }}
 ---
 apiVersion: v1
 kind: Service
@@ -16,3 +17,4 @@ spec:
   selector:
     app: {{ $.Release.Name }}-proxy
   type: ClusterIP
+{{- end }}
