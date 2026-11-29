@@ -2,6 +2,17 @@ apiVersion: v1
 entries:
   teamcity-server:
   - apiVersion: v2
+    appVersion: 2026.1.6
+    created: "2026-11-29T02:24:59.682078593Z"
+    description: A Helm chart for deploy HA teamcity server
+    digest: a58d1f788145917531e36b31f5197c82065824d88d96ac90e433f07329c89df9
+    icon: https://resources.jetbrains.com/storage/products/company/brand/logos/TeamCity_icon.svg
+    name: teamcity-server
+    type: application
+    urls:
+    - https://github.com/nefelim4ag/teamcity-charts/releases/download/teamcity-server-3.4.0/teamcity-server-3.4.0.tgz
+    version: 3.4.0
+  - apiVersion: v2
     appVersion: 2025.11.3
     created: "2026-03-12T14:32:34.145900141Z"
     description: A Helm chart for deploy HA teamcity server
@@ -281,4 +292,4 @@ entries:
     urls:
     - https://github.com/Nefelim4ag/teamcity-charts/releases/download/teamcity-server-1.1.0/teamcity-server-1.1.0.tgz
     version: 1.1.0
-generated: "2026-03-12T14:32:34.146133959Z"
+generated: "2026-11-29T02:24:59.682351222Z"
